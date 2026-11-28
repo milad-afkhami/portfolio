@@ -67,11 +67,23 @@ When the current task authorizes `$omniroute-api`, read its canonical skill and 
 Responses image helper. Keep the PNG source, create a JPEG delivery copy for opaque art, and record
 actual dimensions and byte counts. The API returning HTTP 200 is not visual verification.
 
-Prompt for a distinct conceptual editorial image with safe space for the site's 16:9 crop. Use
-Milad's likeness only when explicitly requested. Inspect the source and delivery image, then inspect
-the real article and listing crops at 1440px and 390px. Do not trust a default center crop for faces,
-hands, or essential lettering. If the task does not explicitly authorize OmniRoute, prepare the
-image prompt and stop before the external generation call.
+Build the prompt from the article's actual work, not from a generic “AI” mood. Start with one
+concrete subject (a person/character, recognizable interface, document, score, diagram, device, or
+other article-specific artifact) and one visible action or relationship (investigating, comparing,
+reviewing, handing off, teaching, disagreeing, transforming, or working on someone's behalf). Use
+the article's real example, named concept, or failure mode as visual evidence; do not invent a handy
+scenario or turn a boundary case into the whole cover unless it is the central idea. Prefer a small
+narrative scene or literal system diagram over interchangeable bridges, prisms, knots, sculptures,
+glowing machines, floating networks, or other abstract technology symbols.
+
+Treat generated lettering as unreliable: reserve the article headline for the page, allow only a
+short list of explicitly requested labels when essential, and state those allowed words in the
+prompt. Make the subject and relationship legible at blog-card size with a deliberate 16:9-safe
+layout. If the article is about an agent, make the character visibly software-like rather than an
+ordinary human. Use Milad's likeness only when explicitly requested. Inspect the source and delivery
+image, then inspect the real article and listing crops at 1440px and 390px. If a first render adds an
+invented example, headline, or ambiguous subject, revise the prompt and rerender. If the task does
+not explicitly authorize OmniRoute, prepare the image prompt and stop before the external call.
 
 ## 4. Show the real recipient view
 

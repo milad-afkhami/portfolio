@@ -8,11 +8,17 @@ commands. Never print, copy, commit, or place the token in a prompt, script, log
 
 ## Create a cover that helps the article
 
-Write a prompt in the article run folder that states the article's central metaphor, the intended
-audience, the visual style, the subject placement, and safe space for the site's 16:9 crop. Avoid
-text in the image unless the text is essential; generated lettering is often unreliable. Use a
-distinct conceptual 3D editorial illustration for each new article. Use Milad's likeness only when
-the user explicitly asks for it.
+Write a prompt in the article run folder that states the article's central claim, intended audience,
+concrete subject, visible action or relationship, article-specific evidence, visual style, subject
+placement, and safe space for the site's 16:9 crop. The image should explain the article at a glance,
+not merely establish an “AI” atmosphere. Prefer a narrative scene, recognizable interface/document,
+literal diagram, or character-led investigation over generic abstract 3D objects. Use the article's
+actual example or failure mode; do not invent a convenient scenario. If the article is about an AI
+agent, make the agent visibly software-like rather than an ordinary human.
+
+Avoid text unless it is essential; generated lettering is often unreliable. Keep a short allowlist of
+exact labels when a diagram or interface needs them, and explicitly prohibit the article headline or
+other unrequested copy. Use Milad's likeness only when the user explicitly asks for it.
 
 The verified route uses the Responses image-generation tool and the helper from the canonical
 OmniRoute skill. Keep the original PNG as the lossless source. For an opaque cover, create a local
@@ -34,9 +40,12 @@ source in the run folder as well so an art revision can be made without recompre
 ## Inspect before handoff
 
 Use the image viewer for the source and delivery images, then use the browser preview for the
-article/card crop. Confirm that the subject, metaphor, contrast, and any essential lettering remain
-understandable in both views. If the delivery JPEG is larger or visibly worse, keep PNG delivery
-and record why. A generated image is not finished because the API returned HTTP 200.
+article/card crop. Confirm that the concrete subject, action/relationship, article-specific evidence,
+contrast, and essential lettering remain understandable in both views. Check that the render has not
+substituted an invented example, a headline, or an ambiguous human for the intended software agent.
+If the delivery JPEG is larger or visibly worse, keep PNG delivery and record why. A generated image
+is not finished because the API returned HTTP 200 or looks polished full-size; it must survive the
+16:9 article and small-card crops.
 
 Return the prompt path, source and delivery paths, actual dimensions and sizes, and the crop verdict.
 If reference-image editing is needed, stop at the documented capability boundary and adapt the
