@@ -37,6 +37,7 @@ Instead of one omniscient reviewer pretending to be good at everything, the Siss
 - TypeScript safety
 - git hygiene
 - QA & requirements
+- test confidence
 
 Each agent:
 
@@ -229,6 +230,35 @@ Code can be elegant and still wrong. BugSlayer keeps receipts.
 
 ---
 
+## 🧪 HardToPlease Sissy — Test Confidence
+
+<figure className="relative mx-auto my-0 w-[min(1000px,100%)]">
+  <img
+    src="/images/blog/sissy/hard-to-please-sissy.jpg"
+    alt="HardToPlease Sissy holding a red pen and a clipboard of rejected test checkboxes beside a red stamp."
+    width="1024"
+    height="1024"
+    loading="lazy"
+    className="mx-auto my-0 w-full overflow-hidden rounded-md"
+  />
+</figure>
+
+Green tests and high coverage don’t impress this agent. Its motto is simple:
+
+> “You’re not done until I’m pleased.”
+
+It reviews implementation and tests together to catch false confidence:
+
+- missing tests for consequential risks, invariants, and security or isolation boundaries
+- weak or tautological assertions that can’t fail for a real regression
+- over-mocking that hides the actual integration boundary
+- flaky tests tied to wall-clock time, randomness, or live services
+- green unit tests presented as proof when real-run evidence is still missing
+
+Line coverage is easy to game. HardToPlease Sissy checks whether your tests would actually catch a bug.
+
+---
+
 ## 🎭 Puppet Master — The Orchestrator
 
 <Video src="/images/blog/sissy/puppet-master-sissy.mp4" />
@@ -263,7 +293,7 @@ It doesn’t replace human reviewers. It **raises the floor** so your team can f
 
 ## What You Get
 
-- **10 specialized review agents** covering the full frontend quality spectrum
+- **11 specialized review agents** covering the full frontend quality spectrum
 - **An orchestrator** that intelligently routes reviews based on your codebase
 - **GitLab integration** with inline threads, severity levels, and summary verdicts
 - **Configurable agent selection** — turn on what matters, turn off what doesn’t
