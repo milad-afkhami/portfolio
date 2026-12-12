@@ -1,10 +1,10 @@
 ---
 title: "Code Review Agents: Meet the Sissies 💅"
-description: "A practical, opinionated tour of Claude Code’s multi-agent code review system—and why it quietly raises the bar for frontend teams."
-summary: "An opinionated, multi-agent code review system — specialized reviewers for accessibility, security, performance, React, TypeScript, and more that quietly raise the bar for frontend teams."
+description: "A practical, opinionated tour of the Sissy Squad’s multi-agent code review system—and how 19 specialized reviewers raise the bar for frontend, backend, and fullstack teams."
+summary: "An opinionated, multi-agent code review system — 19 specialized reviewers across frontend, backend, and fullstack profiles that quietly raise the bar for engineering teams."
 date: "2026-01"
-readingTime: "12 min"
-tags: [code-review, frontend, claude, gitlab, dx]
+readingTime: "16 min"
+tags: [code-review, frontend, backend, claude, codex, gitlab, dx]
 category: "Engineering"
 quality: "low"
 coverImage: "/images/blog/sissy/sissy-squad-bot-cover.jpg"
@@ -25,23 +25,16 @@ The Sissy Squad takes a different route: responsibility is split across **specia
 
 ## The Big Idea: Specialized Review Agents
 
-Instead of one omniscient reviewer pretending to be good at everything, the Sissy Squad runs **parallel reviewers**, each focused on a single dimension of quality.
+Instead of one omniscient reviewer pretending to be good at everything, the Sissy Squad runs **parallel reviewers**, each focused on a single dimension of quality. Repositories select a `frontend`, `backend`, or `fullstack` profile so only the relevant specialists run:
 
-- accessibility
-- security
-- performance
-- SEO
-- styling
-- code quality
-- React patterns
-- TypeScript safety
-- git hygiene
-- QA & requirements
-- test confidence
+- **Shared (all profiles):** security, code quality, git hygiene, QA & requirements, test confidence
+- **Frontend:** accessibility, Core Web Vitals, SEO, styling, React patterns, TypeScript safety
+- **Backend:** migrations & data integrity, queries, locks & transactions, background jobs, caching, runtime & resources, API contracts, resilience & observability
 
 Each agent:
 
 - Follows a **consistent commenting contract** with clear severity levels
+- Reads project-specific standards discovered automatically from your repository docs
 - Posts **actionable, inline review threads** directly in your merge requests
 - Ends with a **summary verdict** so you know exactly where you stand
 
@@ -75,31 +68,30 @@ This agent assumes attackers are clever, bored, and motivated.
 
 It looks for:
 
-- XSS and unsafe rendering
-- leaked secrets
-- auth and session mistakes
-- insecure client-side logic
-- dependency risk
+- XSS, injection, and unsafe rendering
+- leaked secrets and PII reaching logs, Sentry, or traces
+- authentication, object-level authorization (IDOR), and admin/CSRF mistakes
+- untrusted webhooks, callbacks, and dangerous file uploads
+- insecure client-side logic and dependency risk
 
 No fear-mongering. Just calm, precise threat modeling.
 
 ---
 
-## ⚡ TurboSissy — Performance
+## ⚡ TurboSissy — Core Web Vitals
 
 <Video src="/images/blog/sissy/turbo-sissy.mp4" />
 
-Performance reviews are about **what scales badly** before it hurts.
+Frontend performance reviews are about **what slows real mobile users** before it hurts.
 
 Checks include:
 
-- unnecessary re-renders
-- misuse of `useEffect`, `useMemo`, `useCallback`
-- data fetching waterfalls
-- bundle bloat
-- Core Web Vitals impact
+- Largest Contentful Paint (LCP), Cumulative Layout Shift (CLS), and Interaction to Next Paint (INP)
+- unnecessary re-renders and misuse of `useEffect`, `useMemo`, `useCallback`
+- client/server data fetching waterfalls
+- heavy client bundle bloat
 
-If it slows users or burns CPUs quietly, TurboSissy notices.
+If it slows users or tanks Core Web Vitals quietly, TurboSissy notices.
 
 ---
 
@@ -259,6 +251,220 @@ Line coverage is easy to game. HardToPlease Sissy checks whether your tests woul
 
 ---
 
+## 🧳 Immigrant Sissy — Migrations & Data Integrity
+
+<figure className="relative mx-auto my-0 w-[min(1000px,100%)]">
+  <img
+    src="/images/blog/sissy/immigrant-sissy.jpg"
+    alt="Immigrant Sissy holding a passport with database stamps and a vintage suitcase in front of a golden migration flight path."
+    width="1254"
+    height="1254"
+    loading="lazy"
+    className="mx-auto my-0 w-full overflow-hidden rounded-md"
+  />
+</figure>
+
+Nothing crosses into production without a valid visa and a zero-downtime rollout plan.
+
+It checks:
+
+- expand-and-contract separation (schema changes and feature activation in separate MRs)
+- deploy safety while old code is still live (nullable/defaulted columns, staged drops and renames)
+- non-blocking hot-table indexes (`CONCURRENTLY`) and `NOT VALID` constraints
+- historical model usage in data migrations, bounded external backfills, and staging-import audits
+- model data integrity (`on_delete=CASCADE` footguns, `Decimal`/integer money precision, timezone-aware timestamps, and DB-level constraints)
+
+A bad migration doesn’t just fail a deploy — it locks production in front of live traffic.
+
+---
+
+## 👯 Join Sissy — Queries
+
+<figure className="relative mx-auto my-0 w-[min(1000px,100%)]">
+  <img
+    src="/images/blog/sissy/join-sissy.jpg"
+    alt="Join Sissy as a two-headed twin character in front of a glowing emerald and cyan SQL INNER JOIN Venn diagram, holding a magnifying glass and overlapping table cards."
+    width="1254"
+    height="1254"
+    loading="lazy"
+    className="mx-auto my-0 w-full overflow-hidden rounded-md"
+  />
+</figure>
+
+Join Sissy traces every query across the entire caller — not just the lines inside the diff.
+
+It hunts:
+
+- N+1 queries hiding in serializers, admin list columns, properties, and lazy projections
+- missing deterministic pagination tie-breakers and unbounded scans or exports
+- false memory-safety assumptions like `.iterator()` under PgBouncer (`DISABLE_SERVER_SIDE_CURSORS=True`) instead of bounded keyset pagination
+- bulk writes (`bulk_create`, `bulk_update`, `update`) silently skipping `save()`, signals, audit logs, or cache invalidation
+- unbounded queries against ClickHouse, MongoDB, and Elasticsearch
+
+If a query works on 5 local rows and melts production at 500k, Join Sissy flags it first.
+
+---
+
+## 🍄 ACID Sissy — Locks & Transactions
+
+<figure className="relative mx-auto my-0 w-[min(1000px,100%)]">
+  <img
+    src="/images/blog/sissy/acid-sissy.jpg"
+    alt="ACID Sissy with swirling psychedelic eyes holding a melting golden padlock and rainbow-dripping hourglass inside a neon circular badge."
+    width="1254"
+    height="1254"
+    loading="lazy"
+    className="mx-auto my-0 w-full overflow-hidden rounded-md"
+  />
+</figure>
+
+ACID Sissy keeps atomicity, consistency, isolation, and durability intact even when the rest of the system is tripping.
+
+It enforces:
+
+- short `atomic()` transactions with **zero external I/O** (no HTTP, AI, SMS, Redis, Mongo, or Celery calls inside locks)
+- deterministic primary-key lock ordering to prevent deadlocks, plus pre-lock field hydration
+- `on_commit` dispatch for async side effects and durable outboxes for financial transitions
+- transaction-scoped advisory locks and `SET LOCAL` timeouts compatible with PgBouncer transaction pooling
+- indexed write predicates so `UPDATE`/`DELETE` statements don’t stall concurrent requests
+
+Concurrency bugs never show up in happy-path unit tests. ACID Sissy looks straight for them.
+
+---
+
+## 👷 Worker Sissy — Background Jobs
+
+<figure className="relative mx-auto my-0 w-[min(1000px,100%)]">
+  <img
+    src="/images/blog/sissy/worker-sissy.jpg"
+    alt="Worker Sissy in a yellow hard hat and cropped workwear overalls holding a chrome wrench and glowing task-queue clipboard."
+    width="1254"
+    height="1254"
+    loading="lazy"
+    className="mx-auto my-0 w-full overflow-hidden rounded-md"
+  />
+</figure>
+
+Worker Sissy runs the factory floor. No async task gets dispatched without a real queue, a matching worker pool, and a hard stop.
+
+It checks:
+
+- explicit queue routing to a deployed worker (never dumping tasks onto `default`)
+- pool fit between I/O-bound cooperative pools and CPU/memory-heavy prefork workers
+- lightweight ID payloads and idempotency under `acks_late` redelivery
+- bounded, classified retries, explicit soft/hard time limits, and resumable batching
+- canonical beat/cron schedules and cleanup of removed DB schedule rows
+
+Background queues are for work that genuinely belongs off the request path — not a rug to sweep slow queries under.
+
+---
+
+## 🍞 Stale Sissy — Caching
+
+<figure className="relative mx-auto my-0 w-[min(1000px,100%)]">
+  <img
+    src="/images/blog/sissy/stale-sissy.jpg"
+    alt="Stale Sissy with silver hair and cobweb accents holding an expired milk carton and a frosted cracked hourglass."
+    width="1254"
+    height="1254"
+    loading="lazy"
+    className="mx-auto my-0 w-full overflow-hidden rounded-md"
+  />
+</figure>
+
+Stale Sissy smells expired data, silent cache failures, and stampedes a mile away.
+
+It verifies:
+
+- clear separation between cache misses and cache errors (critical when `IGNORE_EXCEPTIONS=True` makes Redis outages look like misses)
+- correct failure direction: read caches fail open with bounded fallbacks, while locks, quotas, and idempotency keys fail closed
+- versioned, tenant-scoped keys with explicit TTLs and bounded memory growth
+- `on_commit` cache invalidation and zero `KEYS *` scans in production
+- strict isolation so stale public-hint caches never leak into authoritative checkout decisions
+
+A cache should speed up correct code, never quietly change what the code decides.
+
+---
+
+## 🔌 Throttled Sissy — Runtime & Resources
+
+<figure className="relative mx-auto my-0 w-[min(1000px,100%)]">
+  <img
+    src="/images/blog/sissy/throttled-sissy.jpg"
+    alt="Throttled Sissy as a glitching hologram holding a redlining CPU and RAM gauge alongside a glowing buffering spinner."
+    width="1254"
+    height="1254"
+    loading="lazy"
+    className="mx-auto my-0 w-full overflow-hidden rounded-md"
+  />
+</figure>
+
+Throttled Sissy glitches out the second a greenlet blocks, an event loop stalls, or a request eats all the RAM.
+
+It flags:
+
+- CPU-heavy work (media/Excel processing, large in-memory sorts, catastrophic regexes, hashing loops) or unpatched blocking calls on `gevent` or event-loop web workers
+- unbounded ORM/file/API loads into memory instead of projections, streaming, and keyset pages
+- missing input/payload size caps before parsing or processing
+- shared mutable globals, process-wide cookie jars, or unbounded module-level caches that leak memory or state across concurrent requests
+
+One blocked greenlet can stall a thousand concurrent connections. Throttled Sissy catches it before Gunicorn times out.
+
+---
+
+## ⚖️ Lawyer Sissy — API Contracts
+
+<figure className="relative mx-auto my-0 w-[min(1000px,100%)]">
+  <img
+    src="/images/blog/sissy/lawyer-sissy.jpg"
+    alt="Lawyer Sissy in cat-eye glasses and a tailored blazer holding a judge's gavel and a wax-sealed API contract scroll."
+    width="1254"
+    height="1254"
+    loading="lazy"
+    className="mx-auto my-0 w-full overflow-hidden rounded-md"
+  />
+</figure>
+
+Lawyer Sissy reads every clause of the API contract — break a live client payload or violate HTTP semantics and she’ll hold you in contempt.
+
+It enforces:
+
+- backward compatibility (no silent field removals, renames, type changes, or unversioned enum breaks)
+- accurate HTTP methods and status codes (no state-mutating `GET`s, no `500`s on missing IDs or validation errors)
+- strict boundary validation, explicit serializer allowlists, and bounded collection responses
+- write-endpoint idempotency on retry-prone flows (payments, orders, bookings)
+- OpenAPI schema accuracy with zero drift
+
+Frontend and mobile clients shouldn’t discover breaking backend changes in production.
+
+---
+
+## 🐕 Watchdog Sissy — Resilience & Observability
+
+<figure className="relative mx-auto my-0 w-[min(1000px,100%)]">
+  <img
+    src="/images/blog/sissy/watchdog-sissy.jpg"
+    alt="Watchdog Sissy holding tactical radar binoculars with a glowing holographic cyber-hound and telemetry timeout alert hologram."
+    width="1254"
+    height="1254"
+    loading="lazy"
+    className="mx-auto my-0 w-full overflow-hidden rounded-md"
+  />
+</figure>
+
+Watchdog Sissy stands the night shift so you don’t get paged blind at 3 AM.
+
+It checks:
+
+- explicit connect and read timeouts on every outbound HTTP, RPC, and third-party call (including token fetches and retry budgets)
+- bounded, safe retries and graceful degradation for non-critical dependencies
+- zero swallowed exceptions (`except Exception: pass`) and safe recovery across partial multi-system failures
+- structured, PII-scrubbed logging and metrics on critical failure paths without high-cardinality labels or hot-loop log spam
+
+Code isn’t production-ready until its failure modes are as clear as its happy path.
+
+---
+
 ## 🎭 Puppet Master — The Orchestrator
 
 <Video src="/images/blog/sissy/puppet-master-sissy.mp4" />
@@ -293,8 +499,8 @@ It doesn’t replace human reviewers. It **raises the floor** so your team can f
 
 ## What You Get
 
-- **11 specialized review agents** covering the full frontend quality spectrum
-- **An orchestrator** that intelligently routes reviews based on your codebase
+- **19 specialized review agents** across `frontend` (11), `backend` (13), and `fullstack` (19) profiles
+- **An orchestrator** that discovers your repository’s docs and runtime constraints before routing reviews
 - **GitLab integration** with inline threads, severity levels, and summary verdicts
 - **Configurable agent selection** — turn on what matters, turn off what doesn’t
 - **Consistent, teachable standards** your team can learn from over time
