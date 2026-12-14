@@ -1,0 +1,124 @@
+---
+title: "One Git Repo for All My Coding Agents"
+description: "How keeping personal agent instructions, hooks, and skills in one Git repository—and symlinking them into every runtime—prevents configuration drift across coding agents."
+summary: "Once you use coding agents every day across more than one tool, your instructions and skills quickly scatter into hidden dotfiles that drift out of sync. Keeping one canonical Git repository and symlinking it into each agent's discovery directory turns a fragile local setup into something you can version, verify, and evolve deliberately."
+date: "2026-12-15"
+readingTime: "6 min"
+category: "AI Engineering"
+quality: "medium"
+coverImage: "/images/blog/one-git-repo-for-all-my-coding-agents-cover.jpg"
+tags: ["AI Engineering", "Coding Agents", "Agent Skills", "Developer Workflow", "Developer Tools"]
+---
+
+If you use a coding agent every day, you eventually build up a personal layer of instructions and reusable workflows: how you want the agent to push back on weak premises, how it should handle testing or code review, how to wrap up a long session, or how to hand off a manual step to you.
+
+At first, dropping a Markdown file into `~/.codex/` or `~/.agents/skills/` feels fast and harmless. Then you add a second agent runtime—say, Codex alongside Antigravity or Claude Code—and the quiet mess begins. You refine a rule in one tool and forget the other. A skill you wrote last month sits next to ten third-party skills you installed once and stopped reading. Something breaks after a quick edit inside a hidden home directory, and there is no diff to tell you what changed.
+
+My fix was boring and effective: treat personal agent configuration like a real software repository. Everything I write by hand for my agents lives in one Git-tracked repo called `agent-toolkit`, and the host directories that each agent scans hold **only symlinks** pointing back to that repo.
+
+## 1. Why local agent config drifts so quickly
+
+Agent runtimes do not share one configuration layout, and they are designed to discover files from user-level home directories. That makes it easy to get started, but it creates three recurring failure modes once your setup grows past a handful of prompts:
+
+- **Silent copies across tools.** Editing your global instructions for one runtime leaves the others running yesterday's habits.
+- **No history or review.** Hidden dotfile directories outside Git make it hard to see why a rule exists, when a skill changed, or what broke an existing workflow.
+- **Personal work tangled with third-party installs.** Marketplace plugins and installed skills sit in the same discovery folders as your own skills, turning maintenance into guesswork.
+
+None of those are model problems. They are ordinary configuration-management problems—the exact kind software engineers solved years ago with version control and a repeatable install step.
+
+## 2. One source of truth, symlinked into every host
+
+The structure of `agent-toolkit` separates what is shared from what belongs to a single runtime:
+
+- `instructions/` holds the global instruction files (`AGENTS.md` for Codex, `ANTIGRAVITY.md` for Antigravity).
+- `skills/shared/` holds cross-agent skills—currently 52 of them—covering general engineering workflows, review habits, writing guides, and tool integrations.
+- `skills/codex/` holds the 6 skills that rely on Codex-specific session mechanics, such as chat naming, history pruning, or compaction handoffs.
+- `hooks/codex/hooks.json` holds Codex's session lifecycle hook configuration.
+- `scripts/install-links.sh` and `scripts/verify.sh` wire the repository into the host machine and verify that every link and skill definition is intact.
+
+```mermaid
+flowchart TD
+    accTitle: How agent-toolkit links into host agent directories
+    accDescr: One Git repository stores instructions, shared skills, Codex-specific skills, and hooks. An install script creates symlinks into host discovery directories, and a verify script checks every link and skill definition.
+    repo["agent-toolkit Git repo"]
+    inst["instructions/<br/>AGENTS.md & ANTIGRAVITY.md"]
+    shared["skills/shared/<br/>Cross-agent skills"]
+    codexSkills["skills/codex/<br/>Codex-only skills"]
+    hooks["hooks/codex/<br/>hooks.json"]
+
+    repo --> inst
+    repo --> shared
+    repo --> codexSkills
+    repo --> hooks
+
+    inst -->|symlink| hostInst["~/.codex/AGENTS.md<br/>~/.gemini/config/AGENTS.md"]
+    shared -->|symlink| hostShared["~/.agents/skills/"]
+    codexSkills -->|symlink| hostCodex["~/.codex/skills/"]
+    hooks -->|symlink| hostHooks["~/.codex/hooks.json"]
+```
+
+The rule is simple: **never edit files inside the host discovery directories**. Every change happens inside `agent-toolkit`, gets reviewed as a normal Git diff, and immediately applies to every runtime that reads through those symlinks.
+
+## 3. Keep your own skills separate from third-party installs
+
+One boundary matters more than almost any script in the repository: **only skills I author by hand belong in `agent-toolkit`**.
+
+Third-party skills—whether installed from a CLI, a plugin, or a marketplace—stay in their normal install locations outside the repository. If one of my own skills depends on an idea or small pattern from an external skill, I inline the specific behavior I need rather than vendoring the whole third-party folder.
+
+That boundary keeps the repository readable and trustworthy. Every file in `agent-toolkit` represents a deliberate choice I own and maintain, not a snapshot of someone else's repo that will quietly rot.
+
+## 4. Refusal-first linking and automated verification
+
+A symlink installer that blindly overwrites files is a great way to lose an afternoon of edits. `scripts/install-links.sh` takes the opposite approach:
+
+- If a destination symlink already points to the right target, it does nothing.
+- If a destination is a regular file or an unexpected symlink, **it refuses and exits** rather than replacing it.
+
+That forces an explicit migration step: compare the existing host file with the repository copy, merge what you want to keep into Git, archive or remove the host-side copy, and rerun the installer. Shared skills under `skills/shared/*/` are auto-discovered whenever a folder contains a `SKILL.md`, while Codex-specific skills stay in an explicit list because they route to `~/.codex/skills/`.
+
+Right after linking, `scripts/verify.sh` checks the things that silently break agent setups:
+
+1. Every global instruction, hook, and skill symlink exists and resolves to the exact file or directory in `agent-toolkit`.
+2. `hooks/codex/hooks.json` parses as valid JSON.
+3. Every shared skill directory contains a `SKILL.md` whose YAML frontmatter `name` matches its directory name.
+4. No stale mechanical-migration strings slipped back into shared skills.
+
+Running those two scripts takes less than a second and eliminates an entire class of "why didn't the agent see my skill?" debugging.
+
+## 5. Multi-agent quirks you only notice in daily use
+
+The clean architecture looks obvious on paper. The interesting parts are the sharp edges you only hit after running multiple agents against the same repository for months.
+
+### 5.1. Stay on `main`
+
+Because the host discovery directories symlink straight into the repository's working tree, **whatever branch is checked out is what every live agent session sees**. If you switch `agent-toolkit` to an older feature branch that does not have a recently added skill, that skill silently vanishes across all your sessions. Keeping the repo on `main`—or merging and returning to `main` immediately—prevents mysterious disappearances.
+
+### 5.2. Committing a skill does not register it
+
+Adding `skills/shared/<name>/SKILL.md` to Git updates the canonical source only. Agent autocomplete scans the host discovery directories, so a brand-new skill stays invisible until `scripts/install-links.sh` creates its symlink—and an already-running session may still need a restart to refresh its cached catalog. Separating source edits from registration is obvious once you know it, and baffling the first time you push a skill that never shows up.
+
+### 5.3. Manual-only skills need three different guards
+
+Some skills should never fire automatically—for example, a sharp premise-challenging review or a destructive cleanup workflow. The catch is that each agent runtime enforces manual-only invocation differently:
+
+| Runtime | Where manual-only is configured | Mechanism |
+| --- | --- | --- |
+| Codex | `agents/openai.yaml` | `policy.allow_implicit_invocation: false` |
+| Claude Code | `SKILL.md` frontmatter | `disable-model-invocation: true` |
+| Antigravity | `SKILL.md` `description` field | Explicit guard text (reads only `name` and `description`) |
+
+Because a shared skill can be picked up by any of those runtimes, manual-only shared skills carry all three guards. Writing that convention down once in the toolkit README saves rediscovering it every time you add a sensitive workflow.
+
+### 5.4. Reinforcing global instructions after compaction
+
+Long coding sessions get compacted, and instructions loaded at the start of a conversation can lose weight over time. For Codex, `hooks/codex/hooks.json` registers a synchronous `SessionStart` hook that triggers on `startup`, `resume`, `clear`, `compact`, and `fork`. It prints the global `AGENTS.md` and then the current Git repository's root `AGENTS.md` (skipping the second one if both resolve to the same file).
+
+It is a practical nudge rather than magic: normal discovery still loads the instructions, and printing them again on compaction does not guarantee compliance. Still, keeping the hook versioned alongside the instructions means it stays predictable and easy to audit.
+
+## 6. What a toolkit repo solves—and what it does not
+
+Several of the standalone skills that live in `agent-toolkit`—like comparing real alternatives before recommending a choice, handing off manual steps to a human, or keeping agent builds on track—are already published in my [Prompt Library](/prompts). Keeping them in one repository is what makes it practical to evolve them from real work and share clean copies without digging through hidden folders.
+
+That said, Git and symlinks do not make a skill good. They will happily version bloated rules, overlapping workflows, and instructions that no longer earn their keep. You still have to trim what stops helping, test helper scripts, and evaluate whether a complex skill actually improves real outputs.
+
+What the repository gives you is a stable foundation: one place to edit, one diff to review, one script to link, and one check to prove your agents are actually reading what you think they are reading.
