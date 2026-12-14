@@ -38,17 +38,23 @@ Moving your instructions and skills into one Git repository does more than tidy 
 
 ```mermaid
 flowchart TD
-    accTitle: One Git repository feeding multiple coding agents
-    accDescr: One versioned Git repository holds shared instructions and skills alongside tool-specific skills, and each coding agent reads from that single source of truth.
-    repo["One Git repo<br/>Versioned history & diffs"]
-    shared["Shared instructions & skills"]
-    specific["Tool-specific skills"]
+    accTitle: How one Git repository links into host agent directories
+    accDescr: One Git repository stores instructions, shared skills, Codex-specific skills, and hooks, and symlinks each layer into the host discovery directories used by coding agents.
+    repo["agent-toolkit Git repo"]
+    inst["instructions/<br/>AGENTS.md & ANTIGRAVITY.md"]
+    shared["skills/shared/<br/>Cross-agent skills"]
+    codexSkills["skills/codex/<br/>Codex-only skills"]
+    hooks["hooks/codex/<br/>hooks.json"]
 
+    repo --> inst
     repo --> shared
-    repo --> specific
+    repo --> codexSkills
+    repo --> hooks
 
-    shared -->|linked| agents["Multiple coding agents<br/>Codex, Claude Code, Antigravity"]
-    specific -->|linked| agents
+    inst -->|symlink| hostInst["~/.codex/AGENTS.md<br/>~/.gemini/config/AGENTS.md"]
+    shared -->|symlink| hostShared["~/.agents/skills/"]
+    codexSkills -->|symlink| hostCodex["~/.codex/skills/"]
+    hooks -->|symlink| hostHooks["~/.codex/hooks.json"]
 ```
 
 The underlying discipline is simple: **never edit copies inside an agent's local config directory**. Every change happens in the repository, gets reviewed as a normal diff, and stays recorded in Git.
